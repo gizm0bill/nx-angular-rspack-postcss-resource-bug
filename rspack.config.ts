@@ -6,7 +6,8 @@ export default createConfig(
       root: __dirname,
 
       outputPath: {
-        base: 'dist/nx-angular-rspack-postcss-resource-bug',
+        base: 'dist/bug-demo',
+        media: 'media',
       },
       index: './src/index.html',
       browser: './src/main.ts',
@@ -20,6 +21,9 @@ export default createConfig(
       ],
       styles: ['./src/styles.scss'],
       devServer: {},
+      stylePreprocessorOptions: {
+        includePaths: ['node_modules'],
+      },
     },
   },
   {

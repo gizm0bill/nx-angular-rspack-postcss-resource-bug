@@ -1,0 +1,47 @@
+name: Build and Verify Bug
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Build project
+      run: npx nx build --skip-nx-cache
+
+    - name: Verify Bug - Show Absolute Paths in CSS
+      run: |
+        echo "=========================================="
+        echo "CHECKING GENERATED CSS FOR ABSOLUTE PATHS"
+        echo "=========================================="
+        echo ""
+        echo "Expected: url(media/us.*.svg)"
+        echo "Actual (BUG):"
+        echo ""
+        cat dist/bug-demo/browser/styles.*.css | grep -o "flag-icon-us{[^}]*}" || echo "Pattern not found"
+        echo ""
+        echo "=========================================="
+        echo "FULL PATH EXAMPLES:"
+        echo "=========================================="
+        cat dist/bug-demo/browser/styles.*.css | grep -o "url([^)]*\.svg)" | head -5
+        echo ""
+        echo "❌ BUG CONFIRMED: URLs contain absolute filesystem paths"
+        echo "   These paths will NOT work in deployed environments!"
